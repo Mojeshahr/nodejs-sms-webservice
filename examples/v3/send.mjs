@@ -22,8 +22,21 @@ const query = new URLSearchParams({
 // این encodeURIComponent کنید، پیامک با نویسه‌های %D8 به گوشی می‌رسد.
 const url = `https://www.payam-resan.com/api/V3/Send?${query}`;
 
-const answer = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+const answer = await fetch(url, {
+  headers: { 'source-app': 'fsc-nodejs' },
+  signal: AbortSignal.timeout(30_000),
+});
+if (!answer.ok) {
+  console.error(`خطای HTTP: ${answer.status}`);
+  process.exit(1);
+}
+
 const response = await answer.json();
+
+if (!response || typeof response.Success !== 'boolean') {
+  console.error('ساختار پاسخ وب‌سرویس معتبر نیست.');
+  process.exit(1);
+}
 
 if (!response.Success) {
   console.error(`ناموفق. کد ${response.ErrorCode}: ${response.Error}`);
